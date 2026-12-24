@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Stopwatch</title>
+<meta name="description" content="A dark stopwatch with laps and a calendar of saved time. Save a session to its day and see totals by day, week, month and year. Saved times can sync privately between your own devices. Start, pause, reset and undo a timer, record laps, see the fastest and slowest, and copy them. Large thin numerals float in a dusky wine-coloured sky while a small, dim eclipse slowly circles the scene every ten minutes, setting behind the hills. Also a time tracker or lap timer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23ffb8a1' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 2.5h8M16 3v4M25.5 7.5l2 2'/%3E%3Ccircle cx='16' cy='18.5' r='11' fill='%23241019'/%3E%3Cpath d='M16 18.5v-5.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#120a10;--ink:#f8e9e4;--soft:#e2c4c0;--glow:#ffc2ae;--line:#ffffff1f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+.scene{position:fixed;inset:0;width:100%;height:100%;z-index:-3}
+.hills{z-index:-1}
+#moon{position:fixed;z-index:-2;left:50%;top:50%;width:clamp(48px,5.5vw,72px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle at 50% 35%,#0d070b 60%,#2c131d);box-shadow:0 0 0 1px #ffd8ca80,0 0 18px 2px #ffb19c40,0 0 70px 14px #e060702e}
+main{min-height:100%;padding:24px 16px;display:grid;align-content:center;justify-items:center;gap:18px}
+.watch{width:100%;display:grid;justify-items:center;gap:14px}
+.read{display:grid;justify-items:center}
+h1{font-size:18px;font-weight:400;margin:0;color:var(--soft)}
+#time{font-size:clamp(72px,23vw,168px);font-weight:300;line-height:1;letter-spacing:-.01em;white-space:nowrap}
+#time{font-variant-numeric:proportional-nums}
+#time i{display:inline-block;width:.565em;letter-spacing:0;text-align:center;font-style:normal}
+#time.long{font-size:clamp(56px,17vw,160px)}
+#time small{font-size:.38em;color:var(--glow);letter-spacing:0;margin-left:.04em}
+#now{font-size:18px;color:var(--soft)}
+#now:empty{display:none}
+.keys{display:flex;gap:8px;justify-content:center;width:100%}
+button{font:inherit;color:var(--ink);background:#1d0f17b3;border:1px solid var(--line);border-radius:99px;min-height:46px;padding:0 12px;flex:0 1 88px;cursor:pointer;transition:background .2s,transform .1s}
+button:hover:not(:disabled){background:#4a2231}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{color:#a58385;cursor:default}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#go{flex-basis:120px;background:var(--glow);border-color:var(--glow);color:#2a0f17;font-weight:500}
+#go:hover{background:#ffd8ca}
+.hint{margin:0;font-size:14px;color:var(--soft)}
+kbd{font:inherit;color:var(--ink);border:1px solid #ffffff40;border-radius:5px;padding:1px 7px;margin-right:3px}
+.hint span+span{margin-left:14px}
+.laps{width:min(100%,360px)}
+.laps header{display:flex;justify-content:space-between;align-items:center}
+h2{font-size:18px;font-weight:500;margin:0}
+#copy{flex:none;min-height:44px;padding:0 16px;font-size:14px}
+ol{list-style:none;margin:2px 0 0;padding:0;max-height:max(144px,26vh);overflow-y:auto}
+li{display:grid;grid-template-columns:1fr auto 84px;gap:14px;padding:6px 0;border-top:1px solid var(--line)}
+li span{color:var(--soft)}li span:last-child{text-align:right}
+li em{font-style:normal;font-size:14px;margin-left:8px}
+.fast em,.fast b{color:var(--glow)}
+li b{font-weight:400}
+[hidden]{display:none!important}
+@media(hover:none){.hint{display:none}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+nav{position:absolute;top:14px;left:0;right:0;display:flex;justify-content:center;gap:4px;z-index:1}
+nav a{color:var(--soft);text-decoration:none;padding:10px 18px;border-radius:99px}
+nav a[aria-current]{color:var(--ink);background:#ffffff1a}
+a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+main{padding-top:72px}
+#main{display:flex;flex-direction:column;align-items:center;padding-bottom:max(28px,4vh)}
+#main .watch{margin-top:auto}
+#save{flex:none;width:150px;margin-top:auto;background:#f0995f;border-color:#f0995f;color:#2a0f17;font-weight:500}
+#save:hover:not(:disabled){background:#f7ad7b}
+#save:disabled{background:#f0995f33;border-color:#f0995f40;color:#e8b08c}
+#sync{margin:0;padding:0 4px;font-size:14px;color:var(--soft)}#sync a{color:var(--ink)}
+#today{color:var(--soft);padding:6px}
+#cal{width:min(100%,1040px);margin:auto;gap:14px;grid-template-columns:minmax(0,1fr);justify-items:stretch}
+.box{background:#160b12d9;border:1px solid var(--line);border-radius:18px;padding:16px}
+#sums{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:12px;margin:0}
+#sums dt{font-size:14px;color:var(--soft)}
+#sums dd{white-space:nowrap;margin:0;font-size:24px;font-weight:300;line-height:1.25}
+#sums div:first-child dd{color:var(--glow)}
+.two{display:grid;gap:14px;align-items:start}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.bar{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.bar h2{flex:1}
+.bar button,.row button,form button,details button{flex:none;min-height:44px;min-width:44px;padding:0 14px;font-size:15px}
+#days,#wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#wd{font-size:13px;color:var(--soft);text-align:center;margin-bottom:4px}
+#days button{min-height:54px;padding:4px 0;border-radius:10px;display:grid;place-content:center;justify-items:center;line-height:1.25;background:rgb(255 194 174/calc(.04 + var(--h,0)*.34));border-color:transparent}
+#days button:hover{border-color:#ffc2ae80}
+#days small{font-size:13px;min-height:1.25em;color:var(--ink)}
+#days .now{color:var(--glow);font-weight:500}
+#days [aria-pressed=true]{border-color:var(--glow)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.row p{margin:0;overflow-wrap:anywhere;line-height:1.3}
+.row small{display:block;font-size:13px;color:var(--soft)}
+.row b{font-weight:500}
+@media(max-width:600px){#sums div:first-child{grid-column:1/-1}}
+.none{color:var(--soft);margin:8px 0}
+form{border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+form label{font-size:14px;color:var(--soft)}
+.wide{grid-column:1/-1}
+input,textarea{display:block;width:100%;font:inherit;color:var(--ink);background:#ffffff12;border:1px solid #ffffff40;border-radius:10px;min-height:44px;padding:8px 10px}
+#save2,#add{background:var(--glow);border-color:var(--glow);color:#2a0f17}
+#save2:hover,#add:hover{background:#ffd8ca!important}
+#err{color:var(--glow);margin:0}
+#months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+#months button{min-height:110px;padding:0;border:0;border-radius:8px;background:none;display:grid;grid-template-rows:1fr auto;justify-items:center;font-size:13px;gap:4px}
+#months span{width:70%;height:84px;display:flex;align-items:end;border-bottom:1px solid #ffffff40}
+#months i{display:block;width:100%;height:calc(var(--h)*100%);background:#a0605f;border-radius:4px 4px 0 0}
+#months [aria-pressed=true]{color:var(--glow)}#months [aria-pressed=true] i{background:var(--glow)}
+#facts{margin:10px 0 0;color:var(--soft)}
+details{color:var(--soft)}summary{cursor:pointer;padding:8px 0}
+details p{margin:8px 0}details a{color:var(--ink)}.steps{list-style:decimal;max-height:none;padding-left:22px;margin:8px 0}.steps li{display:list-item;border:0;padding:3px 0}
+#link{border:0;padding:4px 0;max-width:460px}#gh-err{color:var(--glow);margin:0}
+details textarea{margin:10px 0}
+#toast{position:fixed;left:50%;bottom:calc(max(28px,4vh) + 58px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:6px;background:#f8e9e4;color:#2a0f17;border-radius:16px;padding:6px 8px 6px 18px;z-index:3}
+#toast button{flex:none;min-height:44px;padding:0 12px;background:none;border:0;color:#7c2439;font-weight:500}
+#toast button:hover{background:#0000000f}
+</style>
+</head>
+<body>
+<svg class="scene" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#120a10"/><stop offset=".5" stop-color="#2b121d"/><stop offset=".85" stop-color="#6b2d3b"/></linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v800H0z"/>
+  <g id="stars" fill="#f8e9e4"></g>
+</svg>
+<div id="moon" aria-hidden="true"></div>
+<svg class="scene hills" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path fill="#54232f" d="M0 610C120 560 190 590 290 540S450 580 560 560 740 500 850 545 1050 520 1200 580V800H0z"/>
+  <path fill="#3a1824" d="M0 660C140 600 260 670 390 625S610 660 720 630 930 580 1040 625 1150 610 1200 630V800H0z"/>
+  <path fill="#241019" d="M0 700C170 680 260 730 420 700S690 720 830 690 1060 710 1200 670V800H0z"/>
+  <path fill="#120a10" d="M0 760C200 720 380 775 600 750S1000 770 1200 730V800H0z"/>
+</svg>
+
+<nav aria-label="Views"><a id="t-watch" href="#stopwatch">Stopwatch</a><a id="t-cal" href="#calendar">Calendar</a></nav>
+<main id="main">
+  <section class="watch" aria-label="Stopwatch">
+      <div class="read">
+        <h1>Stopwatch</h1>
+        <div id="time" role="timer" aria-live="off">00:00<small>.00</small></div>
+        <div id="now"></div>
+      </div>
+    <div class="keys">
+      <button id="reset" disabled>Reset</button>
+      <button id="go">Start</button>
+      <button id="lap" disabled>Lap</button>
+    </div>
+    <p class="hint"><span><kbd>Space</kbd> start or pause</span><span><kbd>L</kbd> lap</span><span><kbd>R</kbd> reset</span><span><kbd>S</kbd> save</span></p>
+    <a id="today" href="#calendar" hidden></a>
+  </section>
+  <section class="laps" id="laps" aria-label="Laps" hidden>
+    <header><h2>Laps</h2><button id="copy">Copy</button></header>
+    <ol id="list" tabindex="0" aria-label="Lap times"></ol>
+  </section>
+  <button id="save" disabled>Save</button>
+</main>
+<main id="cal" aria-label="Calendar" hidden>
+  <dl class="box" id="sums"></dl>
+  <p id="sync" role="status"></p>
+  <div class="two">
+    <section class="box">
+      <div class="bar"><h2 id="mname"></h2><button id="tod">Today</button><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div>
+      <div id="wd" aria-hidden="true"></div>
+      <div id="days"></div>
+    </section>
+    <section class="box">
+      <div class="bar"><h2 id="dname"></h2><button id="add">Add time</button></div>
+      <form id="form" hidden novalidate>
+        <label>Hours<input id="f-h" type="number" min="0" max="24" inputmode="numeric"></label>
+        <label>Minutes<input id="f-m" type="number" min="0" max="59" inputmode="numeric"></label>
+        <label class="wide">Note (optional)<input id="f-note" maxlength="120" autocomplete="off"></label>
+        <label class="wide">Date<input id="f-d" type="date"></label>
+        <p id="err" class="wide" role="alert" hidden></p>
+        <button id="save2">Save</button><button id="cancel" type="button">Cancel</button>
+      </form>
+      <div id="rows"></div>
+    </section>
+  </div>
+  <section class="box">
+    <div class="bar"><h2 id="yname"></h2></div>
+    <div id="months"></div>
+    <p id="facts"></p>
+  </section>
+  <details class="box" id="devices"><summary>Sync my devices</summary>
+    <div id="off">
+      <p>Keep your times in a private GitHub repository that only you can open, and connect each of your devices to it.</p>
+      <ol class="steps"><li>Create a <a href="https://github.com/new" target="_blank" rel="noopener">new repository</a> and set it to private.</li><li>Create an <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">access key</a> for only that repository, with Contents set to read and write.</li><li>Paste both here, on every device you use.</li></ol>
+      <form id="link" novalidate>
+        <label class="wide">Private repository<input id="gh-repo" placeholder="username/stopwatch-data" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label class="wide">Access key<input id="gh-key" type="password" autocomplete="off"></label>
+        <p id="gh-err" class="wide" role="alert" hidden></p>
+        <button id="gh-go">Connect</button>
+      </form>
+      <p>The key is kept in this browser, so connect only devices you trust.</p>
+    </div>
+    <div id="on" hidden><p>This device is connected.</p><button id="unlink">Disconnect this device</button></div>
+  </details>
+  <details class="box"><summary>Backup</summary>
+    Copy all your times to keep them safe, or paste a backup here to bring them back or move them from another browser.
+    <textarea id="paste" rows="3" aria-label="Paste a backup here"></textarea>
+    <button id="backup">Copy backup</button> <button id="restore">Restore</button>
+  </details>
+</main>
+<div id="toast" role="status" hidden></div>
+
+
+<script>
+{
+const $=i=>document.getElementById(i), KEY='eclipse-stopwatch';
+const fresh=()=>({acc:0,from:null,laps:[],began:null});   // acc: ms banked, from: running since, laps: total time at each lap, began: first start
+let s=fresh(), undo=null;
+const valid=d=>d&&Number.isFinite(d.acc)&&Array.isArray(d.laps)&&d.laps.every(Number.isFinite)&&(d.from===null||Number.isFinite(d.from));
+try{const d=JSON.parse(localStorage.getItem(KEY));if(valid(d))s=d}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+const total=()=>s.acc+(s.from===null?0:Math.max(0,Date.now()-s.from));
+const pad=n=>String(n).padStart(2,'0');
+const parts=ms=>{const c=Math.floor(ms/10),h=Math.floor(c/360000);
+  return [(h?h+':':'')+pad(Math.floor(c/6000)%60)+':'+pad(Math.floor(c/100)%60),'.'+pad(c%100)]};
+const fmt=ms=>parts(ms).join('');
+const splits=()=>s.laps.map((t,i)=>t-(s.laps[i-1]||0));
+
+$('stars').innerHTML=Array.from({length:70},(_,i)=>`<circle cx="${i*379%1200}" cy="${i*i*37%470}" r="${.6+i%4*.35}" opacity="${.25+i%5*.13}"/>`).join('');
+
+// each digit gets an equal-width cell, so the plain "1" doesn't make the time jiggle
+const cells=x=>[...x].map(c=>c>='0'&&c<='9'?`<i>${c}</i>`:c).join('');
+let shown;
+function paint(){
+  const t=total(),[a,b]=parts(t),turn=t%600000/600000;
+  $('time').innerHTML=cells(a)+'<small>'+cells(b)+'</small>';
+  if(shown!==a)$('time').ariaLabel=shown=a;
+  $('time').classList.toggle('long',a.length>5);
+  const r=turn*2*Math.PI;   // one slow circle every 10 minutes
+  $('moon').style.transform=`translate(${42*Math.sin(r)}vw,${-37*Math.cos(r)}vh)`;
+  $('now').textContent=s.laps.length?`Lap ${s.laps.length+1}  ${fmt(t-s.laps.at(-1))}`:'';
+}
+function draw(){
+  const on=s.from!==null,t=total(),sp=splits(),lo=Math.min(...sp),hi=Math.max(...sp),cmp=sp.length>1&&lo!==hi;
+  $('go').textContent=on?'Pause':t?'Resume':'Start';
+  $('lap').disabled=!on;$('save').disabled=!t&&!on;
+  const saved=sum(iso(new Date()));$('today').hidden=!saved;$('today').textContent='Saved today: '+dur(saved);
+  $('reset').textContent=!t&&!on&&undo?'Undo':'Reset';
+  $('reset').disabled=!t&&!on&&!undo;
+  $('laps').hidden=!sp.length;
+  $('list').innerHTML=sp.map((d,i)=>{const f=cmp&&d===lo,w=cmp&&d===hi;
+    return `<li class="${f?'fast':''}"><span>Lap ${i+1}${f?'<em>Fastest</em>':w?'<em>Slowest</em>':''}</span><b>${fmt(d)}</b><span>${fmt(s.laps[i])}</span></li>`}).reverse().join('');
+  paint();
+}
+let raf=0;
+const loop=()=>{paint();raf=s.from===null?0:requestAnimationFrame(loop)};
+const change=()=>{keep();draw();if(s.from!==null&&!raf)loop()};
+
+const act={
+  go(){if(s.from===null){if(!total())s.began=Date.now();s.from=Date.now();undo=null}else{s.acc=total();s.from=null}change()},
+  lap(){if(s.from===null)return;s.laps.push(total());change();$('list').scrollTop=0},
+  reset(){
+    if(total()||s.from!==null){undo={acc:total(),from:null,laps:s.laps,began:s.began};s=fresh()}
+    else if(undo){s=undo;undo=null}
+    change()},
+  save(){save()}
+};
+for(const k in act)$(k).addEventListener('click',e=>{act[k]();if(e.detail)$(k).blur()});
+addEventListener('keydown',e=>{
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||$('main').hidden||e.target.closest?.('input,textarea'))return;
+  if(e.code==='Space'){if(e.target.closest?.('button,a'))return;e.preventDefault();act.go()}
+  else if(e.key.toLowerCase()==='l')act.lap();
+  else if(e.key.toLowerCase()==='r')act.reset();
+  else if(e.key.toLowerCase()==='s')act.save();
+});
+let told;
+$('copy').addEventListener('click',async()=>{
+  const text='Lap\tTime\tTotal\n'+splits().map((d,i)=>`${i+1}\t${fmt(d)}\t${fmt(s.laps[i])}`).join('\n');
+  try{await navigator.clipboard.writeText(text);$('copy').textContent='Copied'}catch{$('copy').textContent="Couldn't copy"}
+  clearTimeout(told);told=setTimeout(()=>$('copy').textContent='Copy',1600);
+});
+/* ---- calendar: saved sessions are [{id, d:'2026-12-24', ms, note, at}] ---- */
+const LOG='eclipse-stopwatch-log', NAMES=o=>new Intl.DateTimeFormat('en-GB',o);
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dateOf=x=>{const[y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d)};
+const okRow=r=>r&&typeof r.id==='string'&&/^[\w-]{1,80}$/.test(r.id)&&/^\d{4}-\d\d-\d\d$/.test(r.d)&&iso(dateOf(r.d))===r.d&&Number.isFinite(r.ms)&&r.ms>0;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const say=(d,o)=>NAMES(o).format(dateOf(d));
+const dur=ms=>{const m=Math.floor(ms/60000),h=Math.floor(m/60);return !ms?'0m':m<1?Math.max(1,Math.floor(ms/1000))+'s':((h?h+'h ':'')+(m%60||!h?m%60+'m':'')).trim()};
+const cell=ms=>ms<60000?'<1m':Math.floor(ms/3600000)+':'+pad(Math.floor(ms/60000)%60);
+/* Two homes for the log:
+   - on its own (localhost): localStorage holds everything
+   - online: one private document per session in the viewer's account; localStorage holds only what hasn't synced yet */
+let log=[], sel=iso(new Date()), editing=null, hide;
+let where='', col=null, cloud=[], pend={}, gone=new Set(), state='local', chain=Promise.resolve(), again;
+const norm=r=>({id:r.id,d:r.d,ms:r.ms,note:String(r.note??'').slice(0,200),at:Number.isFinite(r.at)?r.at:null});
+const load=()=>{if(col)return;try{const a=JSON.parse(localStorage.getItem(LOG)||'[]');if(Array.isArray(a))log=a.filter(okRow).map(norm)}catch{}};
+const store=rows=>{try{localStorage.setItem(LOG,JSON.stringify(rows));return true}catch{return false}};
+const show=()=>{render();draw()};
+function edit(fn){
+  load();const was=new Map(log.map(r=>[r.id,JSON.stringify(r)]));fn();
+  let ok=true;
+  if(!col)ok=store(log);
+  else{
+    const ids=new Set(log.map(r=>r.id));
+    for(const r of log)if(was.get(r.id)!==JSON.stringify(r)){pend[r.id]=r;gone.delete(r.id)}
+    for(const id of was.keys())if(!ids.has(id)){delete pend[id];gone.add(id);remove(id)}
+    store(Object.values(pend));flush();
+  }
+  show();return ok;
+}
+const queue=f=>chain=chain.then(f).catch(()=>{});
+const merge=()=>{
+  const m=new Map(cloud.map(r=>[r.id,r]));for(const r of Object.values(pend))m.set(r.id,r);for(const id of gone)m.delete(id);
+  const next=[...m.values()];if(JSON.stringify(next)!==JSON.stringify(log)){log=next;show()}
+};
+const flush=()=>queue(async()=>{
+  if(!col)return;
+  const all=Object.values(pend), was=all.length;
+  for(const group of col.setAll?(was?[all]:[]):all.map(r=>[r])){
+    try{await(col.setAll?col.setAll(group):col.doc(group[0].id).set({...group[0]}))}
+    catch(e){
+      state=['revoked','not_granted','invalid_argument','quota_exceeded','capability_disabled','capability_removed'].includes(e?.code)?'off':'wait';
+      if(state==='wait'){clearTimeout(again);again=setTimeout(flush,8000)}
+      return status();
+    }
+    if(!col)return;
+    for(const r of group)if(pend[r.id]===r)delete pend[r.id];
+    store(Object.values(pend));
+  }
+  if(state==='wait'||(was&&state==='off'))state='on';
+  status();
+});
+const remove=id=>queue(async()=>{
+  if(!col)return;
+  try{await col.doc(id).delete()}catch{toast("Couldn't delete that session. Please try again.")}
+  if(!pend[id])gone.delete(id);merge();
+});
+function status(){
+  const n=Object.keys(pend).length,left=n?` ${n} ${n===1?'change is':'changes are'} waiting on this device.`:'';
+  $('sync').textContent={local:'Saved in this browser only. To use several devices, open “Sync my devices” below.',connecting:'Connecting to your synced times…',on:n?'Syncing…':where==='github'?'Synced to your private GitHub repository.':'Synced to your Claude account.',
+    wait:"Can't sync right now, trying again soon."+left,slow:"Can't reach your synced times yet, so some may be missing."+left,
+    none:'Not synced: saved in this browser only. Sign in to Claude to sync your devices.',off:(where==='github'?'Syncing has stopped: GitHub refused the key, or it has expired. Disconnect below, then connect with a new key.':'Syncing has stopped. Reload the page to try again.')+left}[state];
+  $('off').hidden=where==='github'&&!!col;$('on').hidden=!$('off').hidden;
+}
+/* The GitHub home: one file, times.json, in a private repository the person owns.
+   Same shape as the online store above (doc().set, doc().delete, onSnapshot), plus setAll and check. */
+const GH='stopwatch-github';
+function github({repo,key}){
+  const base='https://api.github.com/repos/'+repo, file=base+'/contents/times.json', nap=ms=>new Promise(r=>setTimeout(r,ms));
+  const call=async(url,o)=>{
+    let r;try{r=await fetch(url,{...o,cache:'no-store',headers:{Authorization:'Bearer '+key,Accept:'application/vnd.github+json'}})}catch{throw{code:'unavailable'}}
+    if(r.status===401)throw{code:'revoked'};
+    if(r.status===429||r.status>=500||(r.status===403&&r.headers.get('x-ratelimit-remaining')==='0'))throw{code:'unavailable'};
+    if(r.status===403)throw{code:'not_granted'};
+    return r;
+  };
+  const read=async()=>{
+    const r=await call(file);
+    if(r.status===404){if(!(await call(base)).ok)throw{code:'not_granted'};return{rows:[]}}
+    if(!r.ok)throw{code:'unavailable'};
+    const j=await r.json();
+    if(j.encoding!=='base64')throw{code:'quota_exceeded'};                 // too big to read this way: never overwrite it
+    let rows;try{rows=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,'')),c=>c.charCodeAt())))}catch{}
+    if(!Array.isArray(rows))throw{code:'invalid_argument'};                // not our file: never overwrite it
+    return{rows,sha:j.sha};
+  };
+  let next=()=>{}, quiet=0, line=Promise.resolve();
+  const tell=rows=>next({docs:rows.map(r=>({id:r.id,data:()=>r})),metadata:{fromCache:false}});
+  const inLine=f=>{const p=line.then(f);line=p.catch(()=>{});return p};
+  const write=fn=>inLine(async()=>{
+    for(let i=0;i<5;i++){
+      const{rows,sha}=await read(),out=fn(rows);
+      if(sha&&JSON.stringify(out)===JSON.stringify(rows))return tell(out);
+      const bin=Array.from(new TextEncoder().encode('[\n'+out.map(r=>JSON.stringify(r)).join(',\n')+'\n]\n'),b=>String.fromCharCode(b)).join('');
+      const r=await call(file,{method:'PUT',body:JSON.stringify({message:'Update times',content:btoa(bin),sha})});
+      if(r.ok){quiet=Date.now()+10000;return tell(out)}
+      if(r.status===404)throw{code:'not_granted'};
+      await nap(400*(i+1)+Math.random()*400);                                // another device saved first: read again and retry
+    }
+    throw{code:'unavailable'};
+  });
+  const put=list=>write(rows=>{const ids=new Set(list.map(r=>r.id));return rows.filter(r=>!ids.has(r.id)).concat(list)});
+  return{
+    setAll:put,
+    doc:id=>({set:d=>put([d]),delete:()=>write(rows=>rows.filter(r=>r.id!==id))}),
+    async check(){
+      const r=await call(base);if(!r.ok)throw{code:'not_granted'};
+      if((await r.json()).private!==true)throw{code:'public'};
+      await write(rows=>rows);
+    },
+    onSnapshot(fn,fail){
+      let live=true;next=q=>live&&fn(q);
+      const poll=()=>inLine(async()=>{
+        if(!live||document.hidden||Date.now()<quiet)return;
+        try{tell((await read()).rows)}catch(e){if(live&&e.code!=='unavailable'){stop();fail(e)}}
+      });
+      const t=setInterval(poll,45000);addEventListener('visibilitychange',poll);
+      const stop=()=>{live=false;clearInterval(t);removeEventListener('visibilitychange',poll)};
+      poll();return stop;
+    }
+  };
+}
+let detach=()=>{}, late;
+function attach(c,place){
+  load();pend=Object.fromEntries(log.map(r=>[r.id,r]));       // anything saved here before syncing goes up too
+  col=c;where=place;state='connecting';status();
+  clearTimeout(late);late=setTimeout(()=>{state='slow';status()},10000);
+  detach=col.onSnapshot(q=>{
+    cloud=q.docs.map(x=>({...x.data(),id:x.id})).filter(okRow).map(norm);
+    if(!q.metadata.fromCache){clearTimeout(late);if(state!=='wait'&&state!=='off')state='on'}
+    merge();status();
+  },()=>{clearTimeout(late);state='off';status()});
+  flush();
+}
+async function connect(){
+  status();
+  if(!window.claude?.use){
+    let c;try{c=JSON.parse(localStorage.getItem(GH))}catch{}
+    if(c?.repo&&c?.key)attach(github(c),'github');
+    return;
+  }
+  $('devices').hidden=true;state='connecting';status();
+  let uid,db;try{const[a,u]=await Promise.all([claude.use('db'),claude.use('user')]);db=a;uid=await u?.id()}catch{}
+  if(!db||!uid){state='none';return status()}
+  attach(db.collection('data/users/'+uid),'claude');
+}
+$('link').onsubmit=async e=>{
+  e.preventDefault();
+  const c={repo:$('gh-repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''),key:$('gh-key').value.trim()},say=t=>{$('gh-err').textContent=t;$('gh-err').hidden=!t};
+  if(!/^[\w.-]+\/[\w.-]+$/.test(c.repo))return say('Write the repository as username/name.');
+  if(!c.key)return say('Paste your access key.');
+  say('');$('gh-go').disabled=true;$('gh-go').textContent='Connecting…';
+  try{
+    const g=github(c);await g.check();
+    localStorage.setItem(GH,JSON.stringify(c));$('gh-key').value='';attach(g,'github');toast('This device is connected.');
+  }catch(e){say({revoked:"GitHub didn't accept that key.",not_granted:"That key can't open or change this repository. Check the name, and that the key has Contents set to read and write.",public:'That repository is public, so anyone could read your times. Make it private first.',unavailable:"Couldn't reach GitHub. Try again in a moment."}[e?.code]||"Couldn't connect. Check that times.json in the repository wasn't changed by hand.")}
+  $('gh-go').disabled=false;$('gh-go').textContent='Connect';
+};
+$('unlink').onclick=()=>{
+  const n=Object.keys(pend).length;
+  if(n)return toast(`${n} ${n===1?"change hasn't":"changes haven't"} synced yet.`,['Disconnect anyway',unlink]);
+  unlink();
+};
+function unlink(){
+  detach();clearTimeout(late);clearTimeout(again);try{localStorage.removeItem(GH)}catch{}
+  col=null;cloud=[];pend={};gone=new Set();state='local';log=[];load();show();status();toast('This device is disconnected. Your times are still on GitHub.');
+}
+const add=(list)=>list.reduce((a,r)=>a+r.ms,0);
+const sum=p=>add(log.filter(r=>r.d.startsWith(p)));
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+function toast(text,...acts){
+  const t=$('toast');t.textContent=text;t.hidden=false;
+  for(const[label,fn]of acts){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{t.hidden=true;fn()};t.append(b)}
+  t.style.paddingRight=acts.length?'':'18px';clearTimeout(hide);hide=setTimeout(()=>t.hidden=true,8000);
+}
+function save(){
+  const t=total();if(!t)return;
+  const today=iso(new Date()),d=s.began?iso(new Date(s.began)):today;     // a session belongs to the day it began
+  const prev={acc:t,from:null,laps:s.laps,began:s.began},row={id:newId(),d,ms:Math.round(t),note:'',at:Date.now()};
+  if(!edit(()=>log.push(row))){log=log.filter(r=>r!==row);draw();return toast("This browser won't let the page save. Your time is still here.")}
+  s=fresh();undo=null;sel=d;change();
+  toast(`Saved ${dur(t)} to ${d===today?'today':say(d,{day:'numeric',month:'short'})}`,
+    ['Add note',()=>{location.hash='calendar';route();openForm(row)}],
+    ['Undo',()=>{edit(()=>log=log.filter(r=>r.id!==row.id));if(!total()&&s.from===null){s=prev;change()}}]);
+}
+function render(){
+  const now=iso(new Date()),D=dateOf(sel),y=D.getFullYear(),m=D.getMonth(),ym=sel.slice(0,7),Y=sel.slice(0,4);
+  const mon=new Date(y,m,D.getDate()-(D.getDay()+6)%7),a=iso(mon),b=iso(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+6));
+  const by={};for(const r of log)by[r.d]=(by[r.d]||0)+r.ms;
+  $('sums').innerHTML=[[sel===now?'Today':say(sel,{day:'numeric',month:'short'}),by[sel]||0],[a<=now&&now<=b?'This week':'That week',add(log.filter(r=>r.d>=a&&r.d<=b))],
+    [say(sel,{month:'long'}),sum(ym)],[Y,sum(Y)],['All time',add(log)]].map(([k,v])=>`<div><dt>${k}</dt><dd>${dur(v)}</dd></div>`).join('');
+  $('mname').textContent=say(sel,{month:'long',year:'numeric'});
+  const n=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7,ids=Array.from({length:n},(_,i)=>ym+'-'+pad(i+1)),top=Math.max(1,...ids.map(d=>by[d]||0));
+  const had=$('days').contains(document.activeElement);
+  $('days').innerHTML=ids.map((d,i)=>`<button data-d="${d}" aria-pressed="${d===sel}" aria-label="${say(d,{day:'numeric',month:'long'})}, ${by[d]?dur(by[d]):'nothing saved'}" class="${d===now?'now':''}" style="--h:${(by[d]||0)/top}${i?'':';grid-column-start:'+(off+1)}">${i+1}<small>${by[d]?esc(cell(by[d])):''}</small></button>`).join('');
+  if(had)$('days').querySelector('[aria-pressed=true]').focus();
+  $('dname').textContent=say(sel,{weekday:'long',day:'numeric',month:'long'});
+  const rows=log.filter(r=>r.d===sel).sort((p,q)=>(p.at||0)-(q.at||0));
+  $('rows').innerHTML=rows.map((r,i)=>`<div class="row"><p>${esc(r.note)||'Session '+(i+1)}${r.at?`<small>Saved at ${NAMES({hour:'2-digit',minute:'2-digit'}).format(r.at)}</small>`:''}</p><b>${dur(r.ms)}</b><button data-e="${esc(r.id)}">Edit</button><button data-x="${esc(r.id)}" aria-label="Delete session">✕</button></div>`).join('')
+    ||'<p class="none">Nothing saved on this day yet.</p>';
+  const ms=Array.from({length:12},(_,i)=>sum(Y+'-'+pad(i+1))),hi=Math.max(1,...ms);
+  $('yname').textContent=Y+' by month';
+  $('months').innerHTML=ms.map((v,i)=>{const nm=say(Y+'-'+pad(i+1)+'-01',{month:'long'});return `<button data-m="${i}" aria-pressed="${i===m}" aria-label="${nm}, ${dur(v)}" title="${nm}: ${dur(v)}"><span><i style="--h:${v/hi}"></i></span>${nm.slice(0,innerWidth<600?1:3)}</button>`}).join('');
+  const days=Object.keys(by).filter(d=>d.startsWith(Y)),best=days.reduce((p,d)=>!p||by[d]>by[p]?d:p,null);
+  $('facts').textContent=best?`${days.length} ${days.length===1?'day':'days'} with saved time, averaging ${dur(sum(Y)/days.length)} a day. Longest day: ${say(best,{day:'numeric',month:'long'})}, ${dur(by[best])}.`:`Nothing saved in ${Y} yet.`;
+}
+const pick=d=>{sel=d;closeForm();render()};
+const shift=k=>{const D=dateOf(sel);toMonth(D.getFullYear(),D.getMonth()+k)};
+const toMonth=(y,m)=>{const f=iso(new Date(y,m,1)),now=iso(new Date());pick(f.slice(0,7)===now.slice(0,7)?now:f)};
+$('wd').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span>${d}</span>`).join('');
+$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('tod').onclick=()=>pick(iso(new Date()));
+$('days').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.d)};
+$('months').onclick=e=>{const b=e.target.closest('button');if(b)toMonth(dateOf(sel).getFullYear(),+b.dataset.m)};
+$('rows').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const r=log.find(r=>r.id===(b.dataset.e||b.dataset.x));if(!r)return;
+  if(b.dataset.e)return openForm(r);
+  if(editing===r.id)closeForm();
+  edit(()=>log=log.filter(x=>x.id!==r.id));
+  toast(`Deleted ${dur(r.ms)}`,['Undo',()=>edit(()=>log.push(r))]);
+};
+function openForm(r){
+  editing=r?r.id:null;$('form').hidden=false;$('err').hidden=true;
+  $('f-h').value=r?Math.floor(r.ms/3600000):'';$('f-m').value=r?Math.floor(r.ms/60000)%60:'';
+  $('f-note').value=r?.note||'';$('f-d').value=r?r.d:sel;$(r?'f-note':'f-h').focus();
+}
+function closeForm(){$('form').hidden=true;editing=null}
+$('add').onclick=()=>openForm();$('cancel').onclick=closeForm;
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const h=+$('f-h').value||0,m=+$('f-m').value||0,old=log.find(r=>r.id===editing),d=$('f-d').value;
+  let ms=Math.round(h*60+m)*60000;
+  if(old&&ms===Math.floor(old.ms/60000)*60000)ms=old.ms;                   // keep the seconds if the time wasn't changed
+  const bad=h<0||m<0||ms<=0||(ms>864e5&&ms!==old?.ms)?'Enter a time between 1 minute and 24 hours.':!okRow({id:'x',d,ms})?'Choose a date.':'';
+  $('err').textContent=bad;$('err').hidden=!bad;if(bad)return;
+  const row={id:editing||newId(),d,ms,note:$('f-note').value.trim(),at:old?old.at:null};
+  sel=d;closeForm();
+  if(!edit(()=>{log=log.filter(r=>r.id!==row.id);log.push(row)}))toast("This browser won't let the page save.");
+};
+$('backup').onclick=async()=>{load();const text=JSON.stringify(log);try{await navigator.clipboard.writeText(text);toast('Backup copied. Paste it somewhere safe.')}catch{$('paste').value=text;$('paste').select();toast('Copy the text in the box.')}};
+$('restore').onclick=()=>{
+  let a;try{a=JSON.parse($('paste').value).filter(okRow).map(norm)}catch{}
+  if(!a?.length)return toast("That doesn't look like a backup.");
+  const ids=new Set(a.map(r=>r.id));
+  if(edit(()=>log=log.filter(r=>!ids.has(r.id)).concat(a))){$('paste').value='';toast(`Restored ${a.length} ${a.length===1?'session':'sessions'}`)}
+  else toast("This browser won't let the page save.");
+};
+function route(){
+  const c=location.hash==='#calendar';
+  $('cal').hidden=!c;$('main').hidden=c;$('moon').hidden=c;
+  $('t-watch').toggleAttribute('aria-current',!c);$('t-cal').toggleAttribute('aria-current',c);
+  if(c){load();render()}else draw();
+}
+addEventListener('hashchange',route);
+addEventListener('storage',e=>{if(e.key===LOG){load();render();draw()}});
+addEventListener('visibilitychange',()=>{if(!document.hidden){load();show();if(col)flush()}});
+load();route();connect();
+window.claude?.hot?.snapshot?.(()=>({s,sel,form:$('form').hidden?null:{editing,v:['f-h','f-m','f-note','f-d'].map(i=>$(i).value)}}));
+window.claude?.hot?.ready?.(d=>{if(valid(d?.s)){s=d.s;change()}if(d?.sel){sel=d.sel;render()}if(d?.form){openForm();editing=d.form.editing;['f-h','f-m','f-note','f-d'].forEach((i,k)=>$(i).value=d.form.v[k])}});
+change();
+}
+</script>
+</body>
+</html>
