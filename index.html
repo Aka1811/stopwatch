@@ -66,40 +66,48 @@ main{padding-top:72px}
 #sync{margin:0;padding:0 4px;font-size:14px;color:var(--soft)}#sync a{color:var(--ink)}
 #today{color:var(--soft);padding:6px}
 #cal{width:min(100%,1040px);margin:auto;gap:14px;grid-template-columns:minmax(0,1fr);justify-items:stretch}
-.box{background:#160b12d9;border:1px solid var(--line);border-radius:18px;padding:16px}
+.box{background:#190d14;border-radius:20px;padding:20px}details.box{padding:6px 20px}details[open].box{padding-bottom:20px}
 #sums{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:12px;margin:0}
 #sums dt{font-size:14px;color:var(--soft)}
 #sums dd{white-space:nowrap;margin:0;font-size:24px;font-weight:300;line-height:1.25}
 #sums div:first-child dd{color:var(--glow)}
-.two{display:grid;gap:14px;align-items:start}
+.two{display:grid;gap:14px}.two>:last-child{display:flex;flex-direction:column}
 @media(min-width:860px){.two{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
 .bar{display:flex;align-items:center;gap:6px;margin-bottom:10px}
 .bar h2{flex:1}
+.bar button,.row button{background:none;border-color:transparent;color:var(--soft)}
+#next,#prev{font-size:22px;line-height:1}#add{margin-right:-14px}#rows{margin-bottom:12px}
 .bar button,.row button,form button,details button{flex:none;min-height:44px;min-width:44px;padding:0 14px;font-size:15px}
 #days,#wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 #wd{font-size:13px;color:var(--soft);text-align:center;margin-bottom:4px}
-#days button{min-height:54px;padding:4px 0;border-radius:10px;display:grid;place-content:center;justify-items:center;line-height:1.25;background:rgb(255 194 174/calc(.04 + var(--h,0)*.34));border-color:transparent}
+#days button{min-height:54px;padding:4px 0;border-radius:12px;display:grid;place-content:center;justify-items:center;line-height:1.25;background:none;border-color:transparent}
+#days .has{background:rgb(255 194 174/calc(.1 + var(--h,0)*.26))}
 #days button:hover{border-color:#ffc2ae80}
-#days small{font-size:13px;min-height:1.25em;color:var(--ink)}
+#days small{font-size:13px;color:var(--ink)}
 #days .now{color:var(--glow);font-weight:500}
 #days [aria-pressed=true]{border-color:var(--glow)}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+#days .noted{position:relative}#days .noted::after{content:"";position:absolute;top:7px;right:7px;width:5px;height:5px;border-radius:50%;background:#f0995f}
+#daynote{flex:1;display:flex;flex-direction:column;border-top:1px solid var(--line);padding-top:12px}
+#note{flex:1;field-sizing:content;min-height:96px;max-height:420px;padding:0;background:none;border:0;border-radius:0;resize:none;line-height:1.6;caret-color:var(--glow)}
+#note::placeholder{color:#b08f8f}#note:focus-visible{outline:0}#daynote:focus-within{border-color:var(--glow)}
+#n-ok{align-self:end;font-size:13px;color:var(--soft);min-height:1.5em}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:2px;align-items:center;padding:4px 0}.row b{margin-right:6px}
 .row p{margin:0;overflow-wrap:anywhere;line-height:1.3}
 .row small{display:block;font-size:13px;color:var(--soft)}
 .row b{font-weight:500}
-@media(max-width:600px){#sums div:first-child{grid-column:1/-1}}
+@media(max-width:600px){.bar{gap:0}.bar button{padding:0 8px}#mname{white-space:nowrap}#add{margin-right:-8px}#sums div:first-child{grid-column:1/-1}}
 .none{color:var(--soft);margin:8px 0}
 form{border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 form label{font-size:14px;color:var(--soft)}
 .wide{grid-column:1/-1}
 input,textarea{display:block;width:100%;font:inherit;color:var(--ink);background:#ffffff12;border:1px solid #ffffff40;border-radius:10px;min-height:44px;padding:8px 10px}
-#save2,#add{background:var(--glow);border-color:var(--glow);color:#2a0f17}
-#save2:hover,#add:hover{background:#ffd8ca!important}
+#save2{background:var(--glow);border-color:var(--glow);color:#2a0f17}
+#save2:hover{background:#ffd8ca!important}
 #err{color:var(--glow);margin:0}
 #months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
-#months button{min-height:110px;padding:0;border:0;border-radius:8px;background:none;display:grid;grid-template-rows:1fr auto;justify-items:center;font-size:13px;gap:4px}
-#months span{width:70%;height:84px;display:flex;align-items:end;border-bottom:1px solid #ffffff40}
-#months i{display:block;width:100%;height:calc(var(--h)*100%);background:#a0605f;border-radius:4px 4px 0 0}
+#months button{min-height:84px;padding:0;border:0;border-radius:8px;background:none;display:grid;grid-template-rows:1fr auto;justify-items:center;font-size:13px;gap:4px}
+#months span{width:100%;height:58px;display:flex;align-items:end;justify-content:center;border-bottom:1px solid var(--line)}
+#months i{display:block;width:min(60%,26px);height:calc(var(--h)*100%);background:#a0605f;border-radius:4px 4px 0 0}
 #months [aria-pressed=true]{color:var(--glow)}#months [aria-pressed=true] i{background:var(--glow)}
 #facts{margin:10px 0 0;color:var(--soft)}
 details{color:var(--soft)}summary{cursor:pointer;padding:8px 0}
@@ -169,6 +177,7 @@ details textarea{margin:10px 0}
         <button id="save2">Save</button><button id="cancel" type="button">Cancel</button>
       </form>
       <div id="rows"></div>
+      <div id="daynote"><textarea id="note" rows="3" maxlength="2000" aria-label="Note for this day" placeholder="Write a note…"></textarea><span id="n-ok" role="status"></span></div>
     </section>
   </div>
   <section class="box">
@@ -191,7 +200,7 @@ details textarea{margin:10px 0}
     <div id="on" hidden><p>This device is connected.</p><button id="unlink">Disconnect this device</button></div>
   </details>
   <details class="box"><summary>Backup</summary>
-    Copy all your times to keep them safe, or paste a backup here to bring them back or move them from another browser.
+    Copy all your times and notes to keep them safe, or paste a backup here to bring them back or move them from another browser.
     <textarea id="paste" rows="3" aria-label="Paste a backup here"></textarea>
     <button id="backup">Copy backup</button> <button id="restore">Restore</button>
   </details>
@@ -267,11 +276,12 @@ $('copy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(text);$('copy').textContent='Copied'}catch{$('copy').textContent="Couldn't copy"}
   clearTimeout(told);told=setTimeout(()=>$('copy').textContent='Copy',1600);
 });
-/* ---- calendar: saved sessions are [{id, d:'2026-12-24', ms, note, at}] ---- */
+/* ---- calendar: saved sessions are [{id, d:'2026-12-24', ms, note, at}]; a day's own note is a row with id 'note-<day>' and ms 0 ---- */
 const LOG='eclipse-stopwatch-log', NAMES=o=>new Intl.DateTimeFormat('en-GB',o);
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const dateOf=x=>{const[y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d)};
-const okRow=r=>r&&typeof r.id==='string'&&/^[\w-]{1,80}$/.test(r.id)&&/^\d{4}-\d\d-\d\d$/.test(r.d)&&iso(dateOf(r.d))===r.d&&Number.isFinite(r.ms)&&r.ms>0;
+const isNote=r=>r.id==='note-'+r.d, noteOf=d=>log.find(r=>r.id==='note-'+d)?.note||'';
+const okRow=r=>r&&typeof r.id==='string'&&/^[\w-]{1,80}$/.test(r.id)&&/^\d{4}-\d\d-\d\d$/.test(r.d)&&iso(dateOf(r.d))===r.d&&Number.isFinite(r.ms)&&(r.ms>0||isNote(r)&&r.ms===0);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const say=(d,o)=>NAMES(o).format(dateOf(d));
 const dur=ms=>{const m=Math.floor(ms/60000),h=Math.floor(m/60);return !ms?'0m':m<1?Math.max(1,Math.floor(ms/1000))+'s':((h?h+'h ':'')+(m%60||!h?m%60+'m':'')).trim()};
@@ -281,7 +291,7 @@ const cell=ms=>ms<60000?'<1m':Math.floor(ms/3600000)+':'+pad(Math.floor(ms/60000
    - online: one private document per session in the viewer's account; localStorage holds only what hasn't synced yet */
 let log=[], sel=iso(new Date()), editing=null, hide;
 let where='', col=null, cloud=[], pend={}, gone=new Set(), state='local', chain=Promise.resolve(), again;
-const norm=r=>({id:r.id,d:r.d,ms:r.ms,note:String(r.note??'').slice(0,200),at:Number.isFinite(r.at)?r.at:null});
+const norm=r=>({id:r.id,d:r.d,ms:r.ms,note:String(r.note??'').slice(0,isNote(r)?2000:200),at:Number.isFinite(r.at)?r.at:null});
 const load=()=>{if(col)return;try{const a=JSON.parse(localStorage.getItem(LOG)||'[]');if(Array.isArray(a))log=a.filter(okRow).map(norm)}catch{}};
 const store=rows=>{try{localStorage.setItem(LOG,JSON.stringify(rows));return true}catch{return false}};
 const show=()=>{render();draw()};
@@ -426,6 +436,7 @@ $('link').onsubmit=async e=>{
   $('gh-go').disabled=false;$('gh-go').textContent='Connect';
 };
 $('unlink').onclick=()=>{
+  keepNote();
   const n=Object.keys(pend).length;
   if(n)return toast(`${n} ${n===1?"change hasn't":"changes haven't"} synced yet.`,['Disconnect anyway',unlink]);
   unlink();
@@ -453,21 +464,32 @@ function save(){
     ['Add note',()=>{location.hash='calendar';route();openForm(row)}],
     ['Undo',()=>{edit(()=>log=log.filter(r=>r.id!==row.id));if(!total()&&s.from===null){s=prev;change()}}]);
 }
+let noteDay=null, dirty=false, noteWait;
+function keepNote(){                                                        // saves what is typed in the day's note
+  clearTimeout(noteWait);if(!dirty)return;dirty=false;
+  const d=noteDay,id='note-'+d,text=$('note').value;if(text===noteOf(d))return;
+  const ok=edit(()=>{log=log.filter(r=>r.id!==id);if(text.trim())log.push({id,d,ms:0,note:text,at:null})});
+  if(ok)$('n-ok').textContent='Saved';else toast("This browser won't let the page save.");
+}
+$('note').oninput=()=>{dirty=true;$('n-ok').textContent='';clearTimeout(noteWait);noteWait=setTimeout(keepNote,1200)};
+addEventListener('pagehide',keepNote);
 function render(){
+  if(noteDay!==sel){keepNote();noteDay=sel;$('n-ok').textContent=''}
+  if(!dirty&&$('note').value!==noteOf(sel))$('note').value=noteOf(sel);
   const now=iso(new Date()),D=dateOf(sel),y=D.getFullYear(),m=D.getMonth(),ym=sel.slice(0,7),Y=sel.slice(0,4);
   const mon=new Date(y,m,D.getDate()-(D.getDay()+6)%7),a=iso(mon),b=iso(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+6));
-  const by={};for(const r of log)by[r.d]=(by[r.d]||0)+r.ms;
+  const by={};for(const r of log)if(!isNote(r))by[r.d]=(by[r.d]||0)+r.ms;
   $('sums').innerHTML=[[sel===now?'Today':say(sel,{day:'numeric',month:'short'}),by[sel]||0],[a<=now&&now<=b?'This week':'That week',add(log.filter(r=>r.d>=a&&r.d<=b))],
     [say(sel,{month:'long'}),sum(ym)],[Y,sum(Y)],['All time',add(log)]].map(([k,v])=>`<div><dt>${k}</dt><dd>${dur(v)}</dd></div>`).join('');
   $('mname').textContent=say(sel,{month:'long',year:'numeric'});
   const n=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7,ids=Array.from({length:n},(_,i)=>ym+'-'+pad(i+1)),top=Math.max(1,...ids.map(d=>by[d]||0));
   const had=$('days').contains(document.activeElement);
-  $('days').innerHTML=ids.map((d,i)=>`<button data-d="${d}" aria-pressed="${d===sel}" aria-label="${say(d,{day:'numeric',month:'long'})}, ${by[d]?dur(by[d]):'nothing saved'}" class="${d===now?'now':''}" style="--h:${(by[d]||0)/top}${i?'':';grid-column-start:'+(off+1)}">${i+1}<small>${by[d]?esc(cell(by[d])):''}</small></button>`).join('');
+  $('days').innerHTML=ids.map((d,i)=>`<button data-d="${d}" aria-pressed="${d===sel}" aria-label="${say(d,{day:'numeric',month:'long'})}, ${by[d]?dur(by[d]):'nothing saved'}${noteOf(d)?', has a note':''}" class="${d===now?'now':''}${by[d]?' has':''}${noteOf(d)?' noted':''}" style="--h:${(by[d]||0)/top}${i?'':';grid-column-start:'+(off+1)}">${i+1}<small>${by[d]?esc(cell(by[d])):''}</small></button>`).join('');
   if(had)$('days').querySelector('[aria-pressed=true]').focus();
   $('dname').textContent=say(sel,{weekday:'long',day:'numeric',month:'long'});
-  const rows=log.filter(r=>r.d===sel).sort((p,q)=>(p.at||0)-(q.at||0));
+  const rows=log.filter(r=>r.d===sel&&!isNote(r)).sort((p,q)=>(p.at||0)-(q.at||0));
   $('rows').innerHTML=rows.map((r,i)=>`<div class="row"><p>${esc(r.note)||'Session '+(i+1)}${r.at?`<small>Saved at ${NAMES({hour:'2-digit',minute:'2-digit'}).format(r.at)}</small>`:''}</p><b>${dur(r.ms)}</b><button data-e="${esc(r.id)}">Edit</button><button data-x="${esc(r.id)}" aria-label="Delete session">✕</button></div>`).join('')
-    ||'<p class="none">Nothing saved on this day yet.</p>';
+    ||'<p class="none">No time saved.</p>';
   const ms=Array.from({length:12},(_,i)=>sum(Y+'-'+pad(i+1))),hi=Math.max(1,...ms);
   $('yname').textContent=Y+' by month';
   $('months').innerHTML=ms.map((v,i)=>{const nm=say(Y+'-'+pad(i+1)+'-01',{month:'long'});return `<button data-m="${i}" aria-pressed="${i===m}" aria-label="${nm}, ${dur(v)}" title="${nm}: ${dur(v)}"><span><i style="--h:${v/hi}"></i></span>${nm.slice(0,innerWidth<600?1:3)}</button>`}).join('');
@@ -507,12 +529,12 @@ $('form').onsubmit=e=>{
   sel=d;closeForm();
   if(!edit(()=>{log=log.filter(r=>r.id!==row.id);log.push(row)}))toast("This browser won't let the page save.");
 };
-$('backup').onclick=async()=>{load();const text=JSON.stringify(log);try{await navigator.clipboard.writeText(text);toast('Backup copied. Paste it somewhere safe.')}catch{$('paste').value=text;$('paste').select();toast('Copy the text in the box.')}};
+$('backup').onclick=async()=>{keepNote();load();const text=JSON.stringify(log);try{await navigator.clipboard.writeText(text);toast('Backup copied. Paste it somewhere safe.')}catch{$('paste').value=text;$('paste').select();toast('Copy the text in the box.')}};
 $('restore').onclick=()=>{
   let a;try{a=JSON.parse($('paste').value).filter(okRow).map(norm)}catch{}
   if(!a?.length)return toast("That doesn't look like a backup.");
   const ids=new Set(a.map(r=>r.id));
-  if(edit(()=>log=log.filter(r=>!ids.has(r.id)).concat(a))){$('paste').value='';toast(`Restored ${a.length} ${a.length===1?'session':'sessions'}`)}
+  if(edit(()=>log=log.filter(r=>!ids.has(r.id)).concat(a))){$('paste').value='';toast(`Restored ${a.length} ${a.length===1?'entry':'entries'}`)}
   else toast("This browser won't let the page save.");
 };
 function route(){
@@ -523,9 +545,9 @@ function route(){
 }
 addEventListener('hashchange',route);
 addEventListener('storage',e=>{if(e.key===LOG){load();render();draw()}});
-addEventListener('visibilitychange',()=>{if(!document.hidden){load();show();if(col)flush()}});
+addEventListener('visibilitychange',()=>{if(document.hidden)keepNote();else{load();show();if(col)flush()}});
 load();route();connect();
-window.claude?.hot?.snapshot?.(()=>({s,sel,form:$('form').hidden?null:{editing,v:['f-h','f-m','f-note','f-d'].map(i=>$(i).value)}}));
+window.claude?.hot?.snapshot?.(()=>(keepNote(),{s,sel,form:$('form').hidden?null:{editing,v:['f-h','f-m','f-note','f-d'].map(i=>$(i).value)}}));
 window.claude?.hot?.ready?.(d=>{if(valid(d?.s)){s=d.s;change()}if(d?.sel){sel=d.sel;render()}if(d?.form){openForm();editing=d.form.editing;['f-h','f-m','f-note','f-d'].forEach((i,k)=>$(i).value=d.form.v[k])}});
 change();
 }

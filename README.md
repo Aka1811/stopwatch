@@ -1,6 +1,6 @@
 # Stopwatch
 
-A calm, dark stopwatch with laps and a calendar that adds up your saved time by day, week, month and year.
+A calm, dark stopwatch with laps and a calendar that adds up your saved time by day, week, month and year. You can write a note on any day.
 
 Everything is in one file, `index.html`. There is nothing to install or build.
 
